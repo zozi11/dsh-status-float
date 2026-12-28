@@ -1,0 +1,10 @@
+# dsh-status-float: global two-row conversation status float.
+- insert:
+    - id: dsh-status-float
+      name: 'dsh-status-float'
+      config:
+        opacity: 0.82
+        width: 450
+        height: 40
+        showLive: true
+        liveColor: '#ffffff'

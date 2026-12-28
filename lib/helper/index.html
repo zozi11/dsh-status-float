@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+  <title>对话状态</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="shell" class="shell" data-status="idle" aria-live="polite">
+    <div id="topRow" class="top-row">
+      <span id="metrics" class="metrics">
+        <span id="balance" class="metric balance">余额 --</span>
+        <span id="spent" class="metric spent">今日已用 --</span>
+      </span>
+      <span id="badge" class="badge">空闲</span>
+    </div>
+    <span id="live" class="live">等待新的输入</span>
+  </div>
+  <script src="./renderer.js"></script>
+</body>
+</html>
