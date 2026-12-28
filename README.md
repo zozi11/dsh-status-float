@@ -4,6 +4,12 @@
 
 一个为 DeepSeek Harness 打造的全局对话状态浮窗：无边框、始终置顶、不抢焦点。它只占用桌面很小的一条空间，却能在你切换应用时，持续告诉你当前对话正在做什么、何时完成。
 
+<p>
+  <a href="https://github.com/zozi11/dsh-status-float">GitHub 仓库</a> ·
+  <a href="https://www.npmjs.com/package/dsh-status-float">npm 包</a> ·
+  <a href="https://github.com/zozi11/dsh-status-float/issues">问题反馈</a>
+</p>
+
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-status-float"><img src="https://img.shields.io/npm/v/dsh-status-float?color=ff6600&label=npm" alt="npm version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3bd184.svg" alt="MIT license"></a>
