@@ -6,6 +6,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 
+const packageManifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const tempHome = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-status-float-test-'));
 const originalHome = process.env.USERPROFILE;
 const originalPosixHome = process.env.HOME;
@@ -142,7 +143,7 @@ try {
   assert.equal(listeners.get('session/event').options?.global, true, 'session/event must be global');
   await waitFor(() => accountCalls >= 1);
   await sleep(20);
-  assert.equal(accountClient.version, '1.4.0');
+  assert.equal(accountClient.version, packageManifest.version);
   assert.equal(accountClient.locale, 'zh-CN');
   assert.equal(Number.isInteger(accountClient.timezoneOffsetSeconds), true);
 
@@ -175,10 +176,10 @@ try {
   assert.equal(state.balance.amount, 50.75, 'recharge + bonus wallets are summed');
   assert.equal(state.balance.spent, null);
 
-  const manifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const manifest = packageManifest;
   assert.equal(manifest.exports['./client'], './lib/client.js');
   assert.equal(manifest.dsh.client.platform, 'web');
-  assert.equal(manifest.version, '1.4.0');
+  assert.equal(manifest.version, '1.4.1');
   assert.notEqual(manifest.private, true, 'package must be publishable');
   for (const asset of ['README.md', 'LICENSE', 'screenshots.json', 'settings-panel.webp', 'assets/demo.gif', 'assets/icon-180.png', 'assets/screenshots']) {
     assert.equal(manifest.files.includes(asset), true, `${asset} must ship with README and storefront`);
