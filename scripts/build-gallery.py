@@ -190,24 +190,15 @@ def save_png(name: str, image: Image.Image) -> None:
     print("wrote", path.name, image.size, path.stat().st_size)
 
 
-# 1) privacy-safe settings panel. The first run crops the real DSH capture;
-# later runs reuse the already-cropped canonical panel, so regeneration is safe.
+# 1) Privacy-safe settings panel. The canonical image is already a panel-only
+# crop; the legacy branch still accepts a full DSH capture.
 settings_path = ROOT / "settings-panel.webp"
-settings_clean = ROOT / "assets" / "raw" / "settings-panel-clean.png"
-settings_clean.parent.mkdir(parents=True, exist_ok=True)
-if settings_clean.exists():
-    card = Image.open(settings_clean).convert("RGB")
-else:
-    source = Image.open(settings_path).convert("RGB")
-    card = source.crop((1469, 455, 1737, 825)) if source.width > 800 else source
-if card.size != (536, 740):
-    card = card.resize((536, 740), Image.Resampling.LANCZOS)
-replaceable(settings_clean)
-card.save(settings_clean, optimize=True)
-# Root README displays this clean card, not the user's DSH workspace.
-replaceable(ROOT / "settings-panel.webp")
-card.save(ROOT / "settings-panel.webp", "WEBP", quality=94, method=6, lossless=False)
-print("wrote settings-panel.webp", card.size, (ROOT / "settings-panel.webp").stat().st_size)
+source = Image.open(settings_path).convert("RGB")
+card = source.crop((1469, 455, 1737, 825)) if source.width > 800 else source
+card = card.resize((round(card.width * 420 / card.height), 420), Image.Resampling.LANCZOS) if card.height != 420 else card
+# Root README displays the canonical panel-only crop; never overwrite it with
+# this presentation-scaled copy.
+print("using settings-panel.webp", Image.open(settings_path).size)
 card = card.resize((card.width * 2, card.height * 2), Image.Resampling.LANCZOS)
 
 # 2) Static gallery cards.
@@ -225,7 +216,7 @@ for filename, accent, title, subtitle, footer, raw, chips, _ in SPECS:
     save_png(filename, image)
 
 # 3) Settings feature card.
-SW, SH = 1200, 920
+SW, SH = 1200, 1000
 settings_canvas = vertical_gradient((SW, SH), "#080c14", "#101827").convert("RGBA")
 add_glow(settings_canvas, (1040, 160), 360, "#4c8dff", 38)
 add_glow(settings_canvas, (100, 780), 300, "#ff7a1a", 28)
@@ -235,7 +226,7 @@ d = ImageDraw.Draw(settings_canvas)
 d.text((116, 40), "DSH Status Float", font=font(26, "latin-bold"), fill=(246, 248, 252))
 d.text((118, 71), "全局对话状态浮窗", font=font(13, "regular"), fill=(148, 163, 184))
 d.text((62, 124), "设置面板", font=font(38, "bold"), fill=(249, 250, 252))
-d.text((64, 181), "透明度、尺寸、实时信息与字色，即时生效并自动保存。", font=font(18, "regular"), fill=(173, 187, 205))
+d.text((64, 181), "显示浮窗、透明度、尺寸、实时信息与字色，即时生效并自动保存。", font=font(18, "regular"), fill=(173, 187, 205))
 # Panel preview with shadow.
 panel_w = 414
 ratio = panel_w / card.width
@@ -250,13 +241,14 @@ d = ImageDraw.Draw(settings_canvas)
 # Feature list on the right.
 fx = 620
 features = [
-    ("01", "背景透明度", "10%–100% 只作用于浮窗底色；文字、余额和状态保持 100% 不透明。", "#70b7ff"),
-    ("02", "宽度与高度", "宽度 240–2000 px、高度 40–160 px；高度保存两行布局的原始尺寸。", "#ffb15a"),
-    ("03", "显示实时信息", "关掉后第二行自动收起，只留首行余额、今日已用与状态标签。", "#9be7b8"),
-    ("04", "实时信息字色", "自由选择 HEX 字色，只影响第二行实时信息，默认 #FFFFFF。", "#ffd166"),
-    ("05", "定位与恢复", "一键回到主屏右上角，也可恢复默认设置；所有更改即时保存。", "#ff8bb3"),
+    ("01", "显示浮窗", "滑动开关，默认开启；关闭后隐藏独立浮窗，设置与位置仍保留。", "#8ea8ff"),
+    ("02", "背景透明度", "10%–100% 只作用于浮窗底色；文字、余额和状态保持 100% 不透明。", "#70b7ff"),
+    ("03", "宽度与高度", "宽度 240–2000 px、高度 40–160 px；高度保存两行布局的原始尺寸。", "#ffb15a"),
+    ("04", "显示实时信息", "关掉后第二行自动收起，只留首行余额、今日已用与状态标签。", "#9be7b8"),
+    ("05", "实时信息字色", "自由选择 HEX 字色，只影响第二行实时信息，默认 #FFFFFF。", "#ffd166"),
+    ("06", "定位与恢复", "一键回到主屏右上角，也可恢复默认设置；所有更改即时保存。", "#ff8bb3"),
 ]
-y = 235
+y = 226
 for number, heading, desc, color in features:
     # Number badge.
     d.rounded_rectangle((fx, y, fx + 42, y + 42), radius=13, fill=(22, 31, 45, 255), outline=(55, 68, 87, 255), width=1)
@@ -278,7 +270,7 @@ for number, heading, desc, color in features:
         lines.append(line)
     for i, text in enumerate(lines):
         d.text((fx + 60, y + 31 + i * 25), text, font=font(16, "regular"), fill=(159, 174, 194))
-    y += 112
+    y += 104
 d.text((64, SH - 42), "演示数据 · 设置截图仅保留面板区域，不包含工作区、会话名称或账户余额", font=font(13, "regular"), fill=(129, 146, 168))
 save_png("06-settings.png", settings_canvas.convert("RGB"))
 

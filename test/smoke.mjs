@@ -169,6 +169,7 @@ try {
   assert.equal(state.settings.width, 450);
   assert.equal(state.settings.height, 40);
   assert.equal(state.settings.opacity, 0.82);
+  assert.equal(state.settings.showFloat, true);
   assert.equal(state.settings.liveColor, '#ffffff');
   assert.equal(state.labelWidth, 64);
   // Wallet balance comes from DSH's own account service, not from a key in
@@ -199,6 +200,7 @@ try {
   let response = await api('/dsh-status-float/settings');
   assert.equal(response.status, 200);
   assert.equal(response.body.settings.opacity, 0.82);
+  assert.equal(response.body.settings.showFloat, true);
   response = await api('/dsh-status-float/active', 'POST', { sessionId: 'session-a' });
   assert.equal(response.status, 200);
   assert.equal(response.body.active, 'session-a');
@@ -326,6 +328,10 @@ try {
   assert.equal(response.body.settings.opacity, 0.75);
   response = await api('/dsh-status-float/settings', 'POST', { showLive: false });
   assert.equal(response.body.settings.showLive, false);
+  response = await api('/dsh-status-float/settings', 'POST', { showFloat: false });
+  assert.equal(response.body.settings.showFloat, false);
+  response = await api('/dsh-status-float/settings', 'POST', { showFloat: 'no' });
+  assert.equal(response.body.settings.showFloat, false, 'invalid visibility values keep the previous valid value');
   assert.equal(response.body.labelWidth, 64);
   response = await api('/dsh-status-float/settings', 'POST', { resetPosition: true });
   assert.equal(response.body.settings.x, null);
@@ -335,6 +341,7 @@ try {
   assert.equal(persisted.settings.opacity, 0.75);
   assert.equal(persisted.settings.width, 600);
   assert.equal(persisted.settings.height, 44);
+  assert.equal(persisted.settings.showFloat, false);
   assert.equal(persisted.settings.showLive, false);
   assert.equal(persisted.settings.liveColor, '#12abcd');
   assert.equal('activeSession' in persisted, false, 'navigation state is not persisted as user data');
@@ -342,6 +349,7 @@ try {
   assert.equal(response.body.settings.opacity, 0.82);
   assert.equal(response.body.settings.width, 450);
   assert.equal(response.body.settings.height, 40);
+  assert.equal(response.body.settings.showFloat, true);
   assert.equal(response.body.settings.showLive, true);
   assert.equal(response.body.settings.liveColor, '#ffffff');
 
@@ -353,6 +361,8 @@ try {
   assert.match(script, /API}\/active/);
   assert.match(script, /背景透明度/);
   assert.match(script, /实时信息字色/);
+  assert.match(script, /显示浮窗/);
+  assert.match(script, /showFloatInput\.checked = cachedSettings\.showFloat/);
   assert.match(script, /__ModuleLoader__\.load/);
   assert.match(script, /summarizeUsage/);
   assert.doesNotMatch(script, /summarizeBalance|BALANCE_ENDPOINT/);
@@ -375,6 +385,9 @@ try {
   assert.match(html, />等待新的输入</);
   assert.match(helperMain, /const FIRST_ROW_HEIGHT = 24;/);
   assert.match(helperMain, /settings\.showLive === false \? FIRST_ROW_HEIGHT : configuredHeight/);
+  assert.match(helperMain, /state\?\.settings\?\.showFloat !== false/);
+  assert.match(helperMain, /win\.hide\(\)/);
+  assert.match(helperMain, /if \(shouldShowWindow\(lastState\)\)/);
   // A held drag is driven from the main process at a tiny cadence and stops
   // from the global mouse-up signal; focus/blur must not cancel a live drag.
   assert.match(helperMain, /function dragTick\(\)/);

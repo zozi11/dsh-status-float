@@ -6,5 +6,6 @@
         opacity: 0.82
         width: 450
         height: 40
+        showFloat: true
         showLive: true
         liveColor: '#ffffff'
