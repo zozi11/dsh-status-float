@@ -388,6 +388,14 @@ try {
   assert.match(helperMain, /state\?\.settings\?\.showFloat !== false/);
   assert.match(helperMain, /win\.hide\(\)/);
   assert.match(helperMain, /if \(shouldShowWindow\(lastState\)\)/);
+  // Windows keeps the native window alive while the visibility switch is off.
+  // A hide/show cycle drops pointer delivery on transparent, non-focusable
+  // windows; fading to opacity 0 and making it click-through preserves input
+  // routing when it is shown again.
+  assert.match(helperMain, /let presentationHidden = false;/);
+  assert.match(helperMain, /if \(presentationHidden\)\s*\{[\s\S]*?win\.setOpacity\(1\);[\s\S]*?win\.setIgnoreMouseEvents\(false\);[\s\S]*?presentationHidden = false;/);
+  assert.match(helperMain, /win\.setIgnoreMouseEvents\(true, \{ forward: true \}\);[\s\S]*?win\.setOpacity\(0\);[\s\S]*?presentationHidden = true;/);
+  assert.doesNotMatch(helperMain, /dsh-status-float-debug/);
   // A held drag is driven from the main process at a tiny cadence and stops
   // from the global mouse-up signal; focus/blur must not cancel a live drag.
   assert.match(helperMain, /function dragTick\(\)/);
