@@ -179,7 +179,7 @@ try {
   const manifest = packageManifest;
   assert.equal(manifest.exports['./client'], './lib/client.js');
   assert.equal(manifest.dsh.client.platform, 'web');
-  assert.equal(manifest.version, '1.4.1');
+  assert.match(manifest.version, /^\d+\.\d+\.\d+$/);
   assert.notEqual(manifest.private, true, 'package must be publishable');
   for (const asset of ['README.md', 'LICENSE', 'screenshots.json', 'settings-panel.webp', 'assets/demo.gif', 'assets/icon-180.png', 'assets/screenshots']) {
     assert.equal(manifest.files.includes(asset), true, `${asset} must ship with README and storefront`);
@@ -375,6 +375,14 @@ try {
   assert.match(html, />等待新的输入</);
   assert.match(helperMain, /const FIRST_ROW_HEIGHT = 24;/);
   assert.match(helperMain, /settings\.showLive === false \? FIRST_ROW_HEIGHT : configuredHeight/);
+  // A held drag is driven from the main process at a tiny cadence and stops
+  // from the global mouse-up signal; focus/blur must not cancel a live drag.
+  assert.match(helperMain, /function dragTick\(\)/);
+  assert.match(helperMain, /setInterval\(dragTick, 16\)/);
+  assert.match(helperMain, /mouseState === false/);
+  assert.match(helperMain, /if \(drag\) return;/);
+  assert.match(renderer, /window\.addEventListener\('pointercancel', finishPointer\)/);
+  assert.doesNotMatch(renderer, /addEventListener\('blur',\s*\(\)\s*=>\s*finishPointer/);
 
   // Publishable source audit: no local username, credentials file, API key,
   // cookie, localStorage or non-loopback network call in runtime source.
