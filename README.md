@@ -218,6 +218,17 @@ node dsh-status-float/test/smoke.mjs
 
 测试覆盖：三态转换与 5 秒回落、空闲文案重置、会话切换、真实工具步骤、推理与流式文字过滤、实时字色、透明度分层、两行/首行高度、DSH 账号钱包解析、可选用量适配、隐私扫描、页面清单与卸载清理。
 
+### 发布新版本（维护者）
+
+发布令牌不写入仓库，也不放进 npm 包：它由 Windows 当前用户的 DPAPI 加密后保存在 `~/.dsh/dsh-status-float/npm-publish-token.dpapi`，旁边只有账号、用途和到期日等非敏感元数据。令牌到期后按 npm 页面提示重新生成并覆盖保存即可；不要提交或分享 `.dpapi` 文件。
+
+```powershell
+# 先确认 package.json 版本与变更已提交并打标签，然后发布当前版本
+powershell -NoProfile -ExecutionPolicy Bypass -File dsh-status-float\scripts\publish-npm.ps1
+```
+
+上传后由 npm 后台处理，通常约 1–2 分钟可见；用 `npm view dsh-status-float version` 或 registry 的 `dist-tags.latest` 核对。
+
 ### 重新生成演示素材（可选）
 
 ```powershell
@@ -261,7 +272,8 @@ dsh-status-float/
 │  └─ screenshots/            脱敏截图与画廊卡片
 ├─ scripts/
 │  ├─ capture-demo.cjs        用生产渲染器生成演示状态帧
-│  └─ build-gallery.py        合成画廊截图与演示 GIF
+│  ├─ build-gallery.py        合成画廊截图与演示 GIF
+│  └─ publish-npm.ps1         用本机 DPAPI 令牌发布 npm 版本
 ├─ test/
 │  └─ smoke.mjs               离线回归测试
 └─ lib/
