@@ -1,6 +1,6 @@
 {
   "name": "dsh-status-float",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Always-on-top conversation status float for DeepSeek Harness with live progress, account balance, idle/working/completed states, adjustable opacity and size.",
   "author": "zozi11",
   "homepage": "https://github.com/zozi11/dsh-status-float#readme",

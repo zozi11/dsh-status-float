@@ -366,6 +366,30 @@ try {
   assert.match(script, /__ModuleLoader__\.load/);
   assert.match(script, /summarizeUsage/);
   assert.doesNotMatch(script, /summarizeBalance|BALANCE_ENDPOINT/);
+  // Settings entry: compact blue-black pill docked to the composer's lower
+  // right edge, deep blue on hover, and silent persistence (no layout jump).
+  assert.match(script, /height: 24px/);
+  assert.match(script, /background: #10243e/);
+  assert.match(script, /\.trigger:hover \{ background: #1d4ed8/);
+  assert.match(script, /right: var\(--sf-dock-right, 18px\); bottom: var\(--sf-dock-bottom, 10px\)/);
+  assert.match(script, /data-composer-card/);
+  assert.match(script, /window\.innerWidth - rect\.right/);
+  assert.match(script, /window\.innerHeight - rect\.bottom - 32/);
+  assert.match(script, /ResizeObserver/);
+  assert.doesNotMatch(script, /showFeedback\(['"]已保存/);
+  assert.doesNotMatch(script, /showFeedback\(['"]已恢复默认/);
+  assert.doesNotMatch(script, /showFeedback\(['"]浮窗已定位/);
+  assert.match(script, /showFeedback\(`保存失败/);
+  assert.match(script, /showFeedback\(`恢复失败/);
+  // Optional usage updates survive transient endpoint misses and still clear
+  // to "--" after a sustained outage; a known value is also re-sent after a
+  // Host reload even when the number has not changed.
+  assert.match(script, /if \(!usage \|\| usage\.available !== true\) return null/);
+  assert.match(script, /lastKnown = summary/);
+  assert.match(script, /if \(!lastKnown \|\| Date\.now\(\) - lastKnownAt > 45_000\)/);
+  assert.match(script, /Date\.now\(\) - lastSentAt < 60_000/);
+  assert.match(script, /2_500 \* retryCount/);
+  assert.doesNotMatch(script, /catch \{\s*await sendUsage\(\{ spent: null, currency: 'CNY' \}\)/, 'a transient miss must not erase a fresh known value');
 
   // The two-row layout and removal of the second row's height are part of
   // the shipped artifact, not only of the renderer's in-memory state.
